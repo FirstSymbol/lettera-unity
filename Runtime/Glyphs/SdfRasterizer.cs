@@ -259,7 +259,7 @@ namespace FirstSymbol.Lettera
         static readonly float s_CornerCos = math.cos(math.radians(20f));
 
         /// <summary>Colors the lines from an index on. Contours are the runs of lines that connect end to start.</summary>
-        public static void Color(NativeList<float4> lines, NativeList<byte> colors, int first)
+        public static void Color(OutlineList<float4> lines, OutlineList<byte> colors, int first)
         {
             while (colors.Length < lines.Length) colors.Add(0);
             int start = first;
@@ -279,7 +279,7 @@ namespace FirstSymbol.Lettera
             return la > 0 && lb > 0 && math.dot(a, b) / (la * lb) < s_CornerCos;
         }
 
-        static void ColorContour(NativeList<float4> lines, NativeList<byte> colors, int start, int end)
+        static void ColorContour(OutlineList<float4> lines, OutlineList<byte> colors, int start, int end)
         {
             int count = end - start;
             int corners = 0, firstCorner = -1;
@@ -319,7 +319,7 @@ namespace FirstSymbol.Lettera
     internal static class OutlineFlattener
     {
         /// <summary>Appends the outline's segments, with coordinates (x * scale + offsetX, y * scale + offsetY).</summary>
-        public static void Flatten(float[] commands, int count, float scale, float offsetX, float offsetY, NativeList<float4> lines)
+        public static void Flatten(float[] commands, int count, float scale, float offsetX, float offsetY, OutlineList<float4> lines)
         {
             float2 current = default, start = default;
             bool open = false;

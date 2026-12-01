@@ -208,7 +208,7 @@ namespace FirstSymbol.Lettera.Editor.Cli
             return (object)new Dictionary<string, object>
             {
                 ["path"] = LetteraCliScene.Path(c.gameObject),
-                ["id"] = "#" + c.gameObject.GetInstanceID(),
+                ["id"] = "#" + EntityIds.Raw(c.gameObject),
                 ["kind"] = KindOf(c),
                 ["active"] = c.gameObject.activeInHierarchy,
                 ["glyphs"] = engine.GlyphCount,
@@ -226,7 +226,7 @@ namespace FirstSymbol.Lettera.Editor.Cli
             var d = new Dictionary<string, object>
             {
                 ["path"] = LetteraCliScene.Path(go),
-                ["id"] = "#" + go.GetInstanceID(),
+                ["id"] = "#" + EntityIds.Raw(go),
                 ["kind"] = KindOf(text),
                 ["active"] = go.activeInHierarchy,
                 ["rect"] = LetteraCliData.ToData(((RectTransform)go.transform).rect.size),
@@ -292,7 +292,7 @@ namespace FirstSymbol.Lettera.Editor.Cli
                 Touch(go);
                 Dictionary<string, object> described = component != null ? Describe(component) : new Dictionary<string, object> { ["kind"] = kind };
                 described["root"] = LetteraCliScene.Path(go);
-                described["rootId"] = "#" + go.GetInstanceID();
+                described["rootId"] = "#" + EntityIds.Raw(go);
                 return described;
             }
             catch

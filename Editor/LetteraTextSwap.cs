@@ -33,9 +33,9 @@ namespace FirstSymbol.Lettera.Editor
         struct Reference
         {
             public Object Holder;
-            public int HolderId;
+            public EntityId HolderId;
             public string Path;
-            public int Target;
+            public EntityId Target;
         }
 
         static IEnumerable<Type> Required(Type type)
@@ -110,10 +110,10 @@ namespace FirstSymbol.Lettera.Editor
             int group = Undo.GetCurrentGroup();
 
             List<Component> dependents = Dependents(old);
-            var moved = new HashSet<int> { old.GetInstanceID() };
-            foreach (Component dependent in dependents) moved.Add(dependent.GetInstanceID());
+            var moved = new HashSet<EntityId> { old.GetEntityId() };
+            foreach (Component dependent in dependents) moved.Add(dependent.GetEntityId());
             List<Reference> references = FindReferences(moved);
-            var states = dependents.Select(d => (id: d.GetInstanceID(), type: d.GetType(), json: EditorJsonUtility.ToJson(d))).ToList();
+            var states = dependents.Select(d => (id: d.GetEntityId(), type: d.GetType(), json: EditorJsonUtility.ToJson(d))).ToList();
             // Taken before anything goes, so that undo writes these back last, when what they point at is there again.
             Object[] holders = references.Where(r => !moved.Contains(r.HolderId)).Select(r => r.Holder).Distinct().ToArray();
             if (holders.Length > 0) Undo.RegisterCompleteObjectUndo(holders, undoName);
@@ -127,7 +127,7 @@ namespace FirstSymbol.Lettera.Editor
                 Undo.DestroyObjectImmediate(free);
             }
 
-            int oldId = old.GetInstanceID();
+            EntityId oldId = old.GetEntityId();
             T made = replace();
             if (made == null)
             {
@@ -135,12 +135,12 @@ namespace FirstSymbol.Lettera.Editor
                 Undo.PerformUndo();
                 return null;
             }
-            var map = new Dictionary<int, Object> { [oldId] = made };
+            var map = new Dictionary<EntityId, Object> { [oldId] = made };
             var claimed = new HashSet<Component> { made };
-            var started = new HashSet<int>();
+            var started = new HashSet<EntityId>();
             void Restore(int index)
             {
-                (int id, Type type, string json) = states[index];
+                (EntityId id, Type type, string json) = states[index];
                 if (!started.Add(id)) return;
                 // What it needs comes back first, so that Unity does not add a blank one of its own.
                 for (int other = 0; other < states.Count; other++)
@@ -180,7 +180,7 @@ namespace FirstSymbol.Lettera.Editor
             "UInt8", "SInt8", "UInt16", "SInt16", "UInt32", "SInt32", "UInt64", "SInt64", "Vector2", "Vector3", "Vector4", "Vector2Int", "Vector3Int", "Color", "Color32", "Quaternion", "Rect",
         };
 
-        static List<Reference> FindReferences(HashSet<int> targets)
+        static List<Reference> FindReferences(HashSet<EntityId> targets)
         {
             var found = new List<Reference>();
             foreach (GameObject root in Roots())
@@ -197,8 +197,8 @@ namespace FirstSymbol.Lettera.Editor
                             SerializedPropertyType kind = property.propertyType;
                             enter = (kind == SerializedPropertyType.Generic && !(property.isArray && Plain.Contains(property.arrayElementType))) || kind == SerializedPropertyType.ManagedReference;
                             if (kind != SerializedPropertyType.ObjectReference) continue;
-                            int id = property.objectReferenceInstanceIDValue;
-                            if (id != 0 && targets.Contains(id)) found.Add(new Reference { Holder = component, HolderId = component.GetInstanceID(), Path = property.propertyPath, Target = id });
+                            EntityId id = EntityIds.Reference(property);
+                            if (id != EntityId.None && targets.Contains(id)) found.Add(new Reference { Holder = component, HolderId = component.GetEntityId(), Path = property.propertyPath, Target = id });
                         }
                     }
                 }
@@ -206,9 +206,9 @@ namespace FirstSymbol.Lettera.Editor
             return found;
         }
 
-        static void Retarget(List<Reference> references, Dictionary<int, Object> map, string undoName)
+        static void Retarget(List<Reference> references, Dictionary<EntityId, Object> map, string undoName)
         {
-            foreach (IGrouping<int, Reference> byHolder in references.GroupBy(r => r.HolderId))
+            foreach (IGrouping<EntityId, Reference> byHolder in references.GroupBy(r => r.HolderId))
             {
                 // A holder that was itself set aside is its successor now.
                 Object holder = map.TryGetValue(byHolder.Key, out Object successor) ? successor : byHolder.First().Holder;
@@ -230,7 +230,7 @@ namespace FirstSymbol.Lettera.Editor
                         property.objectReferenceValue = to;
                         if (property.objectReferenceValue != to)
                         {
-                            property.objectReferenceInstanceIDValue = reference.Target;
+                            EntityIds.SetReference(property, reference.Target);
                             Last.Unfit++;
                             continue;
                         }

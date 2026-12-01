@@ -204,8 +204,8 @@ namespace FirstSymbol.Lettera
                 Mix(Shift.GetHashCode());
                 Mix(EdgeFor().HashOf());
                 Mix(Color.GetHashCode());
-                Mix(Material != null ? Material.GetInstanceID() : 0);
-                Mix(SideMaterial != null ? SideMaterial.GetInstanceID() : 0);
+                Mix(Material != null ? Material.GetEntityId().GetHashCode() : 0);
+                Mix(SideMaterial != null ? SideMaterial.GetEntityId().GetHashCode() : 0);
             }
             return h;
         }

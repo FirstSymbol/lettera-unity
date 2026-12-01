@@ -30,7 +30,7 @@ namespace FirstSymbol.Lettera.Editor.Tests
             return text;
         }
 
-        static void Rectangle(NativeList<float4> lines, float x0, float y0, float x1, float y1)
+        static void Rectangle(OutlineList<float4> lines, float x0, float y0, float x1, float y1)
         {
             lines.Add(new float4(x0, y0, x1, y0));
             lines.Add(new float4(x1, y0, x1, y1));
@@ -38,9 +38,9 @@ namespace FirstSymbol.Lettera.Editor.Tests
             lines.Add(new float4(x0, y1, x0, y0));
         }
 
-        static byte[] Raster(NativeList<float4> lines, int size, bool multi, float spread)
+        static byte[] Raster(OutlineList<float4> lines, int size, bool multi, float spread)
         {
-            var colors = new NativeList<byte>(lines.Length, Allocator.TempJob);
+            var colors = new OutlineList<byte>(lines.Length, Allocator.TempJob);
             if (multi) EdgeColoring.Color(lines, colors, 0);
             else
                 for (int i = 0; i < lines.Length; i++) colors.Add(0);
@@ -58,9 +58,9 @@ namespace FirstSymbol.Lettera.Editor.Tests
         }
 
         // Two rectangles crossing like a plus sign: their contours overlap in the middle.
-        static NativeList<float4> Plus()
+        static OutlineList<float4> Plus()
         {
-            var lines = new NativeList<float4>(16, Allocator.TempJob);
+            var lines = new OutlineList<float4>(16, Allocator.TempJob);
             Rectangle(lines, 10, 26, 54, 38);
             Rectangle(lines, 26, 10, 38, 54);
             return lines;
@@ -69,7 +69,7 @@ namespace FirstSymbol.Lettera.Editor.Tests
         [Test]
         public void OverlapLeavesNoSeamInThePlainField()
         {
-            NativeList<float4> lines = Plus();
+            OutlineList<float4> lines = Plus();
             byte[] field = Raster(lines, 64, false, 6);
             lines.Dispose();
             // The middle of the plus, where the rectangles' own edges cross, is all inside and far from the real outline.
@@ -80,7 +80,7 @@ namespace FirstSymbol.Lettera.Editor.Tests
         [Test]
         public void OverlapLeavesNoSeamInTheMultiField()
         {
-            NativeList<float4> lines = Plus();
+            OutlineList<float4> lines = Plus();
             byte[] field = Raster(lines, 64, true, 6);
             lines.Dispose();
             for (int y = 28; y < 36; y++)
@@ -95,7 +95,7 @@ namespace FirstSymbol.Lettera.Editor.Tests
         [Test]
         public void SquareCornerStaysSharpOutside()
         {
-            var lines = new NativeList<float4>(4, Allocator.TempJob);
+            var lines = new OutlineList<float4>(4, Allocator.TempJob);
             Rectangle(lines, 16, 16, 48, 48);
             byte[] multi = Raster(lines, 64, true, 6);
             byte[] plain = Raster(lines, 64, false, 6);
@@ -113,7 +113,7 @@ namespace FirstSymbol.Lettera.Editor.Tests
         [Test]
         public void TrueDistanceIsInAlpha()
         {
-            var lines = new NativeList<float4>(4, Allocator.TempJob);
+            var lines = new OutlineList<float4>(4, Allocator.TempJob);
             Rectangle(lines, 16, 16, 48, 48);
             byte[] multi = Raster(lines, 64, true, 6);
             byte[] plain = Raster(lines, 64, false, 6);
@@ -124,7 +124,7 @@ namespace FirstSymbol.Lettera.Editor.Tests
         [Test]
         public void HoleKeepsItsInside()
         {
-            var lines = new NativeList<float4>(8, Allocator.TempJob);
+            var lines = new OutlineList<float4>(8, Allocator.TempJob);
             Rectangle(lines, 8, 8, 56, 56);
             // Wound the other way, so it cuts a hole.
             lines.Add(new float4(24, 24, 24, 40));
@@ -146,8 +146,8 @@ namespace FirstSymbol.Lettera.Editor.Tests
         [Test]
         public void EverySmoothContourIsWhite()
         {
-            var lines = new NativeList<float4>(64, Allocator.TempJob);
-            var colors = new NativeList<byte>(64, Allocator.TempJob);
+            var lines = new OutlineList<float4>(64, Allocator.TempJob);
+            var colors = new OutlineList<byte>(64, Allocator.TempJob);
             float2 previous = new float2(30, 0);
             for (int i = 1; i <= 36; i++)
             {
@@ -166,8 +166,8 @@ namespace FirstSymbol.Lettera.Editor.Tests
         [Test]
         public void AdjacentStretchesShareOneChannel()
         {
-            var lines = new NativeList<float4>(4, Allocator.TempJob);
-            var colors = new NativeList<byte>(4, Allocator.TempJob);
+            var lines = new OutlineList<float4>(4, Allocator.TempJob);
+            var colors = new OutlineList<byte>(4, Allocator.TempJob);
             Rectangle(lines, 0, 0, 10, 10);
             EdgeColoring.Color(lines, colors, 0);
             for (int i = 0; i < 4; i++)

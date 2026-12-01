@@ -240,7 +240,7 @@ namespace FirstSymbol.Lettera.Editor.Tests
         public unsafe void SixteenBitsKeepTheFarFieldSmooth()
         {
             const int size = 64;
-            var lines = new NativeList<float4>(8, Unity.Collections.Allocator.TempJob);
+            var lines = new OutlineList<float4>(8, Unity.Collections.Allocator.TempJob);
             lines.Add(new float4(24, 24, 40, 24));
             lines.Add(new float4(40, 24, 40, 40));
             lines.Add(new float4(40, 40, 24, 40));

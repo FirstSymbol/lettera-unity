@@ -791,6 +791,8 @@ namespace FirstSymbol.Lettera
         }
 
         public float flexibleHeight => -1;
+        public float maxWidth => -1f;
+        public float maxHeight => -1f;
         public int layoutPriority => 0;
 
         // ------------------------------------------------------------- visibility

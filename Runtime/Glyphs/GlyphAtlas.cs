@@ -175,9 +175,9 @@ namespace FirstSymbol.Lettera
                 _ = new ValueList<PendingEmoji>();
                 _ = new List<ulong>();
                 _ = new Memo[1];
-                var lines = new NativeList<float4>(1, Allocator.Persistent);
+                var lines = new OutlineList<float4>(1, Allocator.Persistent);
                 lines.Dispose();
-                var colors = new NativeList<byte>(1, Allocator.Persistent);
+                var colors = new OutlineList<byte>(1, Allocator.Persistent);
                 colors.Dispose();
                 var tiles = new NativeArray<SdfTile>(1, Allocator.Persistent);
                 tiles.Dispose();
@@ -187,7 +187,7 @@ namespace FirstSymbol.Lettera
         internal static void WarmJob()
         {
             var tiles = new NativeArray<SdfTile>(0, Allocator.TempJob);
-            var lines = new NativeList<float4>(1, Allocator.TempJob);
+            var lines = new OutlineList<float4>(1, Allocator.TempJob);
             new SdfTileJob { Tiles = tiles, Lines = lines.AsArray() }.Schedule(0, 4).Complete();
             lines.Dispose();
             tiles.Dispose();
@@ -201,8 +201,8 @@ namespace FirstSymbol.Lettera
         internal static int Version => s_MemoVersion;
         static readonly ValueList<PendingUpload> s_Uploads = new ValueList<PendingUpload>();
         static readonly ValueList<SdfTile> s_Tiles = new ValueList<SdfTile>();
-        static NativeList<float4> s_Lines;
-        static NativeList<byte> s_LineColors;
+        static OutlineList<float4> s_Lines;
+        static OutlineList<byte> s_LineColors;
         static float[] s_Commands = new float[4096];
         static readonly List<ulong> s_Evicted = new List<ulong>();
         static Texture2D s_StagingSdf, s_StagingColor, s_StagingMsdf;
@@ -391,8 +391,8 @@ namespace FirstSymbol.Lettera
         {
             int count = ReadOutline(instance, glyph);
             if (count == 0) return default;
-            if (!s_Lines.IsCreated) s_Lines = new NativeList<float4>(4096, Allocator.Persistent);
-            if (!s_LineColors.IsCreated) s_LineColors = new NativeList<byte>(4096, Allocator.Persistent);
+            if (!s_Lines.IsCreated) s_Lines = new OutlineList<float4>(4096, Allocator.Persistent);
+            if (!s_LineColors.IsCreated) s_LineColors = new OutlineList<byte>(4096, Allocator.Persistent);
             PageSet set = multi ? s_Msdf : s_Sdf;
 
             int upem = instance.Face.Metrics.Upem;
@@ -483,8 +483,8 @@ namespace FirstSymbol.Lettera
                 return known;
             }
 
-            if (!s_Lines.IsCreated) s_Lines = new NativeList<float4>(4096, Allocator.Persistent);
-            if (!s_LineColors.IsCreated) s_LineColors = new NativeList<byte>(4096, Allocator.Persistent);
+            if (!s_Lines.IsCreated) s_Lines = new OutlineList<float4>(4096, Allocator.Persistent);
+            if (!s_LineColors.IsCreated) s_LineColors = new OutlineList<byte>(4096, Allocator.Persistent);
             PageSet set = multi ? s_Msdf : s_Sdf;
             int upem = instance.Face.Metrics.Upem;
             float minX = float.MaxValue, minY = float.MaxValue, maxX = float.MinValue, maxY = float.MinValue;
@@ -563,7 +563,7 @@ namespace FirstSymbol.Lettera
             x += Bleed;
             y += Bleed;
 
-            var lines = new NativeList<float4>(256, Allocator.Temp);
+            var lines = new OutlineList<float4>(256, Allocator.Temp);
             float scale = 1f / cell;
             OutlineFlattener.Flatten(s_Commands, count, scale, -cellMinX, -cellMinY, lines);
             var filled = new NativeArray<bool>(inkWidth * inkHeight, Allocator.Temp);
@@ -615,7 +615,7 @@ namespace FirstSymbol.Lettera
             };
         }
 
-        static int WindingAt(NativeList<float4> lines, float x, float y)
+        static int WindingAt(OutlineList<float4> lines, float x, float y)
         {
             int winding = 0;
             for (int i = 0; i < lines.Length; i++)
@@ -701,7 +701,7 @@ namespace FirstSymbol.Lettera
 
             float offsetX = 1 - minX * scale, offsetY = 1 - minY * scale;
             var coverage = new NativeArray<byte>(width * height, Allocator.Temp);
-            var lines = new NativeList<float4>(1024, Allocator.TempJob);
+            var lines = new OutlineList<float4>(1024, Allocator.TempJob);
             var tiles = new NativeArray<SdfTile>(1, Allocator.TempJob);
             byte* pixels = (byte*)s_Color.Pixels[page];
             for (int i = 0; i < layerCount; i++)
@@ -821,8 +821,8 @@ namespace FirstSymbol.Lettera
 
         static AtlasGlyph CreateRule(float thickness, bool vertical, int pixelsPerEm, float spread, bool multi)
         {
-            if (!s_Lines.IsCreated) s_Lines = new NativeList<float4>(4096, Allocator.Persistent);
-            if (!s_LineColors.IsCreated) s_LineColors = new NativeList<byte>(4096, Allocator.Persistent);
+            if (!s_Lines.IsCreated) s_Lines = new OutlineList<float4>(4096, Allocator.Persistent);
+            if (!s_LineColors.IsCreated) s_LineColors = new OutlineList<byte>(4096, Allocator.Persistent);
             PageSet set = multi ? s_Msdf : s_Sdf;
             float density = pixelsPerEm;
             float scale = density / 1000f;

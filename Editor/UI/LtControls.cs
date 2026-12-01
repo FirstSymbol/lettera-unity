@@ -1,3 +1,4 @@
+#pragma warning disable CS0618 // FindObjectsByType with a sort mode exists in every supported Unity version
 using System;
 using System.Collections.Generic;
 using System.Globalization;

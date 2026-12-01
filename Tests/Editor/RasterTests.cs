@@ -57,7 +57,7 @@ namespace FirstSymbol.Lettera.Editor.Tests
         [Test]
         public void FlattenClosesContoursAndHandlesCurves()
         {
-            var lines = new NativeList<float4>(16, Allocator.Temp);
+            var lines = new OutlineList<float4>(16, Allocator.Temp);
             float[] commands = { 0, 0, 0, 1, 10, 0, 2, 10, 10, 0, 10, 3, 0, 10, 0, 5, 0, 0, 4 };
             OutlineFlattener.Flatten(commands, commands.Length, 1, 0, 0, lines);
             Assert.Greater(lines.Length, 3);
@@ -214,9 +214,9 @@ namespace FirstSymbol.Lettera.Editor.Tests
             float4[] shape = Join(Polygon(30, 30, 22, 64, false), Polygon(30, 30, 12, 48, true), Polygon(32, 30, 26, 18, false, 0.4f));
             int size = 64;
             byte[] single = Rasterize(shape, size, 6);
-            var lines = new NativeList<float4>(shape.Length, Allocator.TempJob);
+            var lines = new OutlineList<float4>(shape.Length, Allocator.TempJob);
             foreach (float4 line in shape) lines.Add(line);
-            var colors = new NativeList<byte>(shape.Length, Allocator.TempJob);
+            var colors = new OutlineList<byte>(shape.Length, Allocator.TempJob);
             EdgeColoring.Color(lines, colors, 0);
             var output = new NativeArray<byte>(size * size * 4, Allocator.TempJob);
             var tiles = new NativeArray<SdfTile>(1, Allocator.TempJob);

@@ -250,7 +250,7 @@ namespace FirstSymbol.Lettera.Timeline.Editor.Tests
             var animator = go.AddComponent<Animator>();
             playable = AnimationPlayableUtilities.PlayClip(animator, clip, out PlayableGraph graph);
             graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
-            playable.SetPlayState(PlayState.Paused);
+            playable.Pause();
             return graph;
         }
 

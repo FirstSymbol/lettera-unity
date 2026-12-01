@@ -110,7 +110,7 @@ namespace FirstSymbol.Lettera.Editor.Tests
         public static void Same(Object expected, Object actual)
         {
             Assert.IsTrue(expected != null && actual != null, $"{expected} and {actual}, both alive");
-            Assert.AreEqual(expected.GetInstanceID(), actual.GetInstanceID(), $"{expected} and {actual}");
+            Assert.AreEqual(expected.GetEntityId(), actual.GetEntityId(), $"{expected} and {actual}");
         }
 
         [Test]

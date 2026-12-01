@@ -346,7 +346,11 @@ namespace FirstSymbol.Lettera.Editor
 
         static LetteraPaletteHooks()
         {
+#if UNITY_6000_4_OR_NEWER
+            EditorApplication.hierarchyWindowItemByEntityIdOnGUI += OnHierarchyItem;
+#else
             EditorApplication.hierarchyWindowItemOnGUI += OnHierarchyItem;
+#endif
             EditorApplication.projectWindowItemOnGUI += OnProjectItem;
             SceneView.duringSceneGui += OnScene;
         }
@@ -360,7 +364,11 @@ namespace FirstSymbol.Lettera.Editor
             return type == EventType.MouseDown && button == 1 && (keys & Held) == EventModifiers.Shift;
         }
 
+#if UNITY_6000_4_OR_NEWER
+        static void OnHierarchyItem(EntityId id, Rect row)
+#else
         static void OnHierarchyItem(int id, Rect row)
+#endif
         {
             Event e = Event.current;
             if (!Enabled || e == null || !row.Contains(e.mousePosition)) return;

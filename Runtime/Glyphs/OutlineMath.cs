@@ -121,7 +121,7 @@ namespace FirstSymbol.Lettera.Outlines
 #pragma warning restore IDE1006
 
     /// <summary>A growable list in unmanaged memory. Copies share one list, as the package's list does.</summary>
-    internal unsafe struct NativeList<T> : IDisposable where T : unmanaged
+    internal unsafe struct OutlineList<T> : IDisposable where T : unmanaged
     {
         struct Header
         {
@@ -135,7 +135,7 @@ namespace FirstSymbol.Lettera.Outlines
         AtomicSafetyHandle m_Safety;
 #endif
 
-        public NativeList(int capacity, Allocator allocator)
+        public OutlineList(int capacity, Allocator allocator)
         {
             m_Header = (Header*)UnsafeUtility.Malloc(sizeof(Header), UnsafeUtility.AlignOf<Header>(), allocator);
             capacity = Math.Max(capacity, 1);

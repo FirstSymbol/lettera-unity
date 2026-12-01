@@ -155,6 +155,14 @@ namespace LetteraDocs
             string data = EditorApplication.applicationContentsPath;
             string dotnet = Path.Combine(data, "NetCoreRuntime", UnityEngine.Application.platform == UnityEngine.RuntimePlatform.WindowsEditor ? "dotnet.exe" : "dotnet");
             string csc = Path.Combine(data, "DotNetSdkRoslyn", "csc.dll");
+            if (!File.Exists(csc)) // 6000.7 ships the .NET runtime and Roslyn inside the SDK folder
+            {
+                string sdkRoot = Path.Combine(data, "DotNetSdk");
+                string sdk = Path.Combine(sdkRoot, "sdk");
+                string found = Directory.Exists(sdk) ? Directory.GetFiles(sdk, "csc.dll", SearchOption.AllDirectories).FirstOrDefault(f => f.Contains("bincore")) : null;
+                if (found != null) csc = found;
+                if (!File.Exists(dotnet)) dotnet = Path.Combine(sdkRoot, UnityEngine.Application.platform == UnityEngine.RuntimePlatform.WindowsEditor ? "dotnet.exe" : "dotnet");
+            }
             Assert.IsTrue(File.Exists(dotnet) && File.Exists(csc), "The editor's C# compiler was not found at " + csc);
             string dir = Path.GetFullPath("Temp/LetteraDocBlocks");
             if (Directory.Exists(dir)) Directory.Delete(dir, true);

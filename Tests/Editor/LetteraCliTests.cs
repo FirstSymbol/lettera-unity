@@ -175,8 +175,8 @@ namespace FirstSymbol.Lettera.Editor.Tests
             GameObject go = MakeKind("world", "Named");
             Assert.AreEqual("/Named", Good(LetteraCli.Get("Named"))["path"]);
             Assert.AreEqual("/Named", Good(LetteraCli.Get("/Named"))["path"]);
-            Assert.AreEqual("/Named", Good(LetteraCli.Get("#" + go.GetInstanceID()))["path"]);
-            Assert.AreEqual("/Named", Good(LetteraCli.Get("#" + go.GetComponent<LetteraWorldText>().GetInstanceID()))["path"]);
+            Assert.AreEqual("/Named", Good(LetteraCli.Get("#" + FirstSymbol.Lettera.Editor.EntityIds.Raw(go)))["path"]);
+            Assert.AreEqual("/Named", Good(LetteraCli.Get("#" + FirstSymbol.Lettera.Editor.EntityIds.Raw(go.GetComponent<LetteraWorldText>())))["path"]);
             Assert.IsTrue(((List<object>)LetteraCli.List()).Cast<Dictionary<string, object>>().Any(x => (string)x["path"] == "/Named" && (string)x["kind"] == "world"));
         }
 

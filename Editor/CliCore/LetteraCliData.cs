@@ -670,8 +670,8 @@ namespace FirstSymbol.Lettera.Editor.Cli
             if (string.IsNullOrWhiteSpace(target)) return null;
             if (target[0] == '#')
             {
-                if (!int.TryParse(target.Substring(1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int id)) return null;
-                Object found = EditorUtility.InstanceIDToObject(id);
+                if (!ulong.TryParse(target.Substring(1), NumberStyles.None, CultureInfo.InvariantCulture, out ulong id)) return null;
+                Object found = EntityIds.Find(id);
                 GameObject go = found as GameObject ?? (found as Component)?.gameObject;
                 return go != null && go.scene.IsValid() ? go : null;
             }

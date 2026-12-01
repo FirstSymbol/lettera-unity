@@ -52,7 +52,7 @@ namespace FirstSymbol.Lettera
             public LetteraFontStack Stack;
             public bool Equals(Key o) => ReferenceEquals(Font, o.Font) && ReferenceEquals(Stack, o.Stack);
             public override bool Equals(object obj) => obj is Key k && Equals(k);
-            public override int GetHashCode() => (Font is null ? 0 : Font.GetInstanceID()) * 397 ^ (Stack is null ? 0 : Stack.GetInstanceID());
+            public override int GetHashCode() => (Font is null ? 0 : Font.GetEntityId().GetHashCode()) * 397 ^ (Stack is null ? 0 : Stack.GetEntityId().GetHashCode());
         }
 
         static readonly Dictionary<Key, FontChain> s_Chains = new Dictionary<Key, FontChain>();

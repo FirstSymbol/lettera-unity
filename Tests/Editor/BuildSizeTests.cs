@@ -16,7 +16,8 @@ namespace FirstSymbol.Lettera.Editor.Tests
             string[] references = typeof(LetteraText).Assembly.GetReferencedAssemblies().Select(a => a.Name).ToArray();
             CollectionAssert.DoesNotContain(references, "Unity.Mathematics");
             CollectionAssert.DoesNotContain(references, "Unity.Collections");
-            CollectionAssert.Contains(references, "Unity.Burst");
+            // Burst is an engine module (UnityEngine.BurstModule) from 6000.7.
+            Assert.IsTrue(references.Contains("Unity.Burst") || references.Contains("UnityEngine.BurstModule"), "Burst is referenced");
         }
 
         [Test]
@@ -160,10 +161,10 @@ namespace FirstSymbol.Lettera.Editor.Tests
         [Test]
         public void OutlineListGrowsAndIsSharedByCopies()
         {
-            var list = new NativeList<float4>(1, Unity.Collections.Allocator.Persistent);
+            var list = new OutlineList<float4>(1, Unity.Collections.Allocator.Persistent);
             try
             {
-                NativeList<float4> copy = list;
+                OutlineList<float4> copy = list;
                 for (int i = 0; i < 100; i++) copy.Add(new float4(i, 0, 0, 0));
                 Assert.AreEqual(100, list.Length);
                 Assert.AreEqual(57f, list[57].x);
