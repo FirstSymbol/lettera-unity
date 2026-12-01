@@ -4,6 +4,15 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.2.2] - 2026-12-01
+
+### Fixed
+- **Unity 6000.7.** The package compiles on 6000.7 and still on 6000.3 and 6000.4. `LetteraText` implements the `maxWidth` and `maxHeight` that uGUI 2.7 added to `ILayoutElement` (-1, no limit, as `flexibleWidth` stays 0). The internal outline list is named `OutlineList`, so it no longer clashes with `Unity.Collections.NativeList<T>` where both are in scope. Object ids are `EntityId`s and are never narrowed to an int: the paragraph cache and the solid-layer keys hash them, Text Swap keeps its references by `EntityId`, and the CLI prints an object as `#` plus its raw number and reads it back the same way (a CLI target printed by an older version still reads on 6000.3). The palette listens to `hierarchyWindowItemByEntityIdOnGUI` from 6000.4.
+
+### Tests
+- Run on 6000.7: the Burst reference check accepts `UnityEngine.BurstModule`, the documentation compile finds Roslyn in the editor's .NET SDK folder, and the WebGPU compile skips the pass 6000.7 lists twice and the HDRP sub-shader when HDRP is not installed. The Timeline proof pauses with `Pause()`.
+
+
 ## [1.2.1] - 2026-11-10
 
 ### Fixed
