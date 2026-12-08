@@ -87,12 +87,17 @@ namespace FirstSymbol.Lettera
         public void SetFontData(byte[] bytes)
         {
             byte[] compressed;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // DeflateStream traps in an optimised web build (see ManagedDeflate): the bytes are stored, not compressed.
+            compressed = ManagedDeflate.Store(bytes);
+#else
             using (var output = new MemoryStream())
             {
                 using (var deflate = new DeflateStream(output, System.IO.Compression.CompressionLevel.Optimal, true))
                     deflate.Write(bytes, 0, bytes.Length);
                 compressed = output.ToArray();
             }
+#endif
 #if UNITY_EDITOR
             m_EditorBytes = compressed;
             m_Compressed = null;
@@ -160,6 +165,10 @@ namespace FirstSymbol.Lettera
 
         byte[] Inflate(byte[] payload)
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // DeflateStream traps in an optimised web build (see ManagedDeflate).
+            return ManagedDeflate.Inflate(payload, m_OriginalLength);
+#else
             var bytes = new byte[m_OriginalLength];
             using (var input = new MemoryStream(payload))
             using (var deflate = new DeflateStream(input, CompressionMode.Decompress))
@@ -173,6 +182,7 @@ namespace FirstSymbol.Lettera
                 }
             }
             return bytes;
+#endif
         }
 
         /// <summary>What a build carries for this font.</summary>

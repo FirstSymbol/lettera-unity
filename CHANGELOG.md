@@ -4,6 +4,15 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.2.3] - 2026-12-08
+
+### Fixed
+- **Fonts on the web in release builds.** A WebGL player built with any code optimisation other than Build Times stopped on its first text with "Unreachable code should not be executed". The cause was a font stored in its asset: `System.IO.Compression`'s `DeflateStream` traps inside its native zlib bridge in such builds (Unity issue UUM-69244, closed as Won't Fix). The web player now reads font payloads with a managed deflate decoder. `SetFontData` called in a web player writes stored (uncompressed) deflate blocks, which every reader accepts. The editor and the other players still use `DeflateStream`, and stored assets are unchanged.
+
+### Tests
+- `ManagedDeflateTests`: the managed decoder reads what `DeflateStream` writes, for every test font at every compression level, for repeats and for noise. `DeflateStream` and the managed decoder both read the stored blocks, across the 64 KB block boundaries. A stream is read only up to the length asked, and data that is not deflate is refused.
+
+
 ## [1.2.2] - 2026-12-01
 
 ### Fixed

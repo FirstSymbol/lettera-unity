@@ -10,3 +10,6 @@ Desktop.ini
 *.csproj
 *.sln
 *.user
+
+# Team workspace
+.team/
